@@ -71,3 +71,5 @@ Content-Length: 19
 The registration order does not matter because ServeMux selects the more specific route. Therefore, GET /books/count takes priority over GET /books/{id}.
 ## I1. Fix the HTTP Status Code
 The original handler writes the response body before setting the status code, so HTTP 200 is sent automatically. The problem is fixed by setting the headers and status code before writing the response body.
+## I4. Timeout per Request
+When the workers exceed the 50 ms time limit, the context is cancelled and the workers stop processing. For this exercise, the server returns 504 Gateway Timeout to indicate that the worker operation exceeded its deadline.

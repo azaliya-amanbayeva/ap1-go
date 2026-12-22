@@ -8,6 +8,8 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"context"
+    "time"
 )
 
 type server struct {
@@ -81,25 +83,35 @@ func (s *server) createBook(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) summary(w http.ResponseWriter, r *http.Request) {
-	after := 2000
-	if q := r.URL.Query().Get("after"); q != "" {
-		n, err := strconv.Atoi(q)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "after must be a year")
-			return
-		}
-		after = n
-	}
-	count, err := batch.CountChannels(r.Context(), s.batch, after, 4)
-	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, "request cancelled")
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]int{
-		"after": after,
-		"count": count,
-		"total": len(s.batch),
-	})
+    after := 2000
+    if q := r.URL.Query().Get("after"); q != "" {
+        n, err := strconv.Atoi(q)
+        if err != nil {
+            writeError(w, http.StatusBadRequest, "after must be a year")
+            return
+        }
+        after = n
+    }
+    ctx, cancel := context.WithTimeout(r.Context(), 50*time.Millisecond)
+    defer cancel()
+    var delay time.Duration
+    if r.URL.Query().Get("slow") == "true" {
+        delay = 10 * time.Millisecond
+    }
+    count, err := batch.CountChannels(ctx, s.batch, after, 4, delay)
+    if errors.Is(err, context.DeadlineExceeded) {
+        writeError(w, http.StatusGatewayTimeout, "request timeout")
+        return
+    }
+    if err != nil {
+        writeError(w, http.StatusServiceUnavailable, "request cancelled")
+        return
+    }
+    writeJSON(w, http.StatusOK, map[string]int{
+        "after": after,
+        "count": count,
+        "total": len(s.batch),
+    })
 }
 
 func newMux(s *server) *http.ServeMux {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 )
 
 type Book struct {
@@ -32,29 +33,37 @@ func CountSequential(books []Book, after int) int {
 	return n
 }
 
-func CountChannels(ctx context.Context, books []Book, after, workers int) (int, error) {
+func CountChannels(ctx context.Context, books []Book, after, workers int, delay ...time.Duration) (int, error) {
 	jobs := make(chan Book)
 	results := make(chan int)
 
 	var wg sync.WaitGroup
 
 	for w := 0; w < workers; w++ {
-		wg.Add(1)
+    wg.Add(1)
 
-		go func() {
-			defer wg.Done()
+    go func() {
+        defer wg.Done()
 
-			for b := range jobs {
-				if b.Year > after {
-					select {
-					case results <- 1:
-					case <-ctx.Done():
-						return
-					}
-				}
-			}
-		}()
-	}
+        for b := range jobs {
+            if len(delay) > 0 && delay[0] > 0 {
+                select {
+                case <-time.After(delay[0]):
+                case <-ctx.Done():
+                    return
+                }
+            }
+
+            if b.Year > after {
+                select {
+                case results <- 1:
+                case <-ctx.Done():
+                    return
+                }
+            }
+        }
+    }()
+}
 
 	go func() {
 		wg.Wait()
