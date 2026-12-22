@@ -22,10 +22,19 @@ var (
 )
 
 type Catalog struct {
-	books [] Book
-	byID map[int]int
+	books []Book
+	byID  map[int]int
 }
 
 func New() *Catalog {
 	return &Catalog{byID: make(map[int]int)}
+}
+
+func (c *Catalog) Add(b Book) error {
+	if _, ok := c.byID[b.ID]; ok {
+		return fmt.Errorf("add %d: %w", b.ID, ErrDuplicateID)
+	}
+	c.books = append(c.books, b)
+	c.byID[b.ID] = len(c.books) - 1
+	return nil
 }
