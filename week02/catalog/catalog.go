@@ -38,3 +38,11 @@ func (c *Catalog) Add(b Book) error {
 	c.byID[b.ID] = len(c.books) - 1
 	return nil
 }
+
+func (c *Catalog) FindByID(id int) (Book, error) {
+	i, ok := c.byID[id]
+	if !ok {
+		return Book{}, fmt.Errorf("find %d: %w", id, ErrNotFound)
+	}
+	return c.books[i], nil
+}
