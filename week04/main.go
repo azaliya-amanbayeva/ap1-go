@@ -64,16 +64,20 @@ func (s *server) getBook(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) createBook(w http.ResponseWriter, r *http.Request) {
-	var b catalog.Book
-	if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID < 1 || b.Title == "" {
-		writeError(w, http.StatusBadRequest, "send JSON with a positive id and a title")
-		return
-	}
-	if err := s.books.Add(b); errors.Is(err, catalog.ErrDuplicateID) {
-		writeError(w, http.StatusConflict, "a book with this id already exists")
-		return
-	}
-	writeJSON(w, http.StatusCreated, b)
+    var b catalog.Book
+    if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID < 1 || b.Title == "" {
+        writeError(w, http.StatusBadRequest, "send JSON with a positive id and a title")
+        return
+    }
+    if b.Year < 1450 || b.Year > 2100 {
+        writeError(w, http.StatusBadRequest, "year must be between 1450 and 2100")
+        return
+    }
+    if err := s.books.Add(b); errors.Is(err, catalog.ErrDuplicateID) {
+        writeError(w, http.StatusConflict, "a book with this id already exists")
+        return
+    }
+    writeJSON(w, http.StatusCreated, b)
 }
 
 func (s *server) summary(w http.ResponseWriter, r *http.Request) {
