@@ -46,3 +46,16 @@ func (s *server) getBook(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, b)
 }
+
+func (s *server) createBook(w http.ResponseWriter, r *http.Request) {
+    var b catalog.Book
+    if err := json.NewDecoder(r.Body).Decode(&b); err != nil || b.ID < 1 || b.Title == "" {
+        writeError(w, http.StatusBadRequest, "send JSON with a positive id and a title")
+        return
+    }
+    if err := s.books.Add(b); errors.Is(err, catalog.ErrDuplicateID) {
+        writeError(w, http.StatusConflict, "a book with this id already exists")
+        return
+    }
+    writeJSON(w, http.StatusCreated, b)
+}
