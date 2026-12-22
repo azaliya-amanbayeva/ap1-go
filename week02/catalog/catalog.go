@@ -46,3 +46,13 @@ func (c *Catalog) FindByID(id int) (Book, error) {
 	}
 	return c.books[i], nil
 }
+
+func (c *Catalog) Len() int {
+	return len(c.books)
+}
+
+func (c *Catalog) All() []Book {
+	out := make([]Book, len(c.books))
+	copy(out, c.books)
+	return out
+}
