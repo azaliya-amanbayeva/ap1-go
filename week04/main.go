@@ -107,6 +107,7 @@ func newMux(s *server) *http.ServeMux {
 	mux.HandleFunc("GET /books/{id}", s.getBook)
 	mux.HandleFunc("POST /books", s.createBook)
 	mux.HandleFunc("GET /not-found", notFound)
+	mux.HandleFunc("DELETE /books/{id}", s.deleteBook)
 	return mux
 }
 
@@ -141,4 +142,17 @@ func notFound(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNotFound)
 	json.NewEncoder(w).Encode(map[string]string{"error": "not found"})
+}
+
+func (s *server) deleteBook(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		writeError(w, http.StatusBadRequest, "invalid id")
+		return
+	}
+	if err := s.books.Remove(id); errors.Is(err, catalog.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "book not found")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
