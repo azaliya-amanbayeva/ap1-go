@@ -31,22 +31,22 @@ func (s *server) health(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) listBooks(w http.ResponseWriter, r *http.Request) {
-    books := s.books.All()
-    if q := r.URL.Query().Get("year"); q != "" {
-        year, err := strconv.Atoi(q)
-        if err != nil {
-            writeError(w, http.StatusBadRequest, "invalid year")
-            return
-        }
-        filtered := make([]catalog.Book, 0)
-        for _, b := range books {
-            if b.Year == year {
-                filtered = append(filtered, b)
-            }
-        }
-        books = filtered
-    }
-    writeJSON(w, http.StatusOK, books)
+	books := s.books.All()
+	if q := r.URL.Query().Get("year"); q != "" {
+		year, err := strconv.Atoi(q)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid year")
+			return
+		}
+		filtered := make([]catalog.Book, 0)
+		for _, b := range books {
+			if b.Year == year {
+				filtered = append(filtered, b)
+			}
+		}
+		books = filtered
+	}
+	writeJSON(w, http.StatusOK, books)
 }
 
 func (s *server) getBook(w http.ResponseWriter, r *http.Request) {
@@ -106,6 +106,7 @@ func newMux(s *server) *http.ServeMux {
 	mux.HandleFunc("GET /books/summary", s.summary)
 	mux.HandleFunc("GET /books/{id}", s.getBook)
 	mux.HandleFunc("POST /books", s.createBook)
+	mux.HandleFunc("GET /not-found", notFound)
 	return mux
 }
 
@@ -134,4 +135,10 @@ func (s *server) countBooks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]int{
 		"count": s.books.Len(),
 	})
+}
+
+func notFound(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusNotFound)
+	json.NewEncoder(w).Encode(map[string]string{"error": "not found"})
 }
