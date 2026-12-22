@@ -80,3 +80,32 @@ func CountChannels(ctx context.Context, books []Book, after, workers int) (int, 
 	}
 	return total, ctx.Err()
 }
+
+func CountMutex(books []Book, after, workers int) int {
+	var (
+		mu    sync.Mutex
+		total int
+		wg    sync.WaitGroup
+	)
+	size := (len(books) + workers - 1) / workers
+
+	for start := 0; start < len(books); start += size {
+		end := min(start+size, len(books))
+
+		wg.Add(1)
+
+		go func(part []Book) {
+			defer wg.Done()
+
+			for _, b := range part {
+				if b.Year > after {
+					mu.Lock()
+					total++
+					mu.Unlock()
+				}
+			}
+		}(books[start:end])
+	}
+	wg.Wait()
+	return total
+}
