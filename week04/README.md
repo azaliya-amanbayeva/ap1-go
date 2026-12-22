@@ -18,3 +18,52 @@ Response headers:
 Content-Type: application/json
 Content-Length: 64
 ```
+## B2. HTTP Status Codes
+### GET /health
+Expected: 200 OK
+Output:
+```text
+HTTP/1.1 200 OK
+Content-Type: text/plain; charset=utf-8
+Content-Length: 2
+ok
+```
+### POST /health
+Expected: 405 Method Not Allowed
+Output:
+```text
+HTTP/1.1 405 Method Not Allowed
+Allow: GET, HEAD
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Content-Length: 19
+Method Not Allowed
+```
+### GET /books/0
+Expected: 400 Bad Request
+Output:
+```text
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Content-Length: 42
+{"error":"id must be a positive integer"}
+```
+### GET /books/2
+Expected: 200 OK
+Output:
+```text
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 64
+{"id":2,"title":"Let's Go","author":"Alex Edwards","year":2022}
+```
+### GET /nothing
+Expected: 404 Not Found
+Output:
+```text
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Content-Length: 19
+404 page not found
+```
