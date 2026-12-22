@@ -67,3 +67,5 @@ X-Content-Type-Options: nosniff
 Content-Length: 19
 404 page not found
 ```
+## B3. Book Count Endpoint
+The registration order does not matter because ServeMux selects the more specific route. Therefore, GET /books/count takes priority over GET /books/{id}.
