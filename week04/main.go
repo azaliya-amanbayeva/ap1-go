@@ -5,6 +5,7 @@ import (
 	"catalogserver/catalog"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 )
@@ -80,4 +81,37 @@ func (s *server) summary(w http.ResponseWriter, r *http.Request) {
 		"count": count,
 		"total": len(s.batch),
 	})
+}
+
+func newMux(s *server) *http.ServeMux {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /health", s.health)
+	mux.HandleFunc("GET /books", s.listBooks)
+	mux.HandleFunc("GET /books/summary", s.summary)
+	mux.HandleFunc("GET /books/{id}", s.getBook)
+	mux.HandleFunc("POST /books", s.createBook)
+
+	return mux
+}
+
+func main() {
+	s := &server{
+		books: catalog.New(),
+		batch: batch.Generate(1000),
+	}
+	s.books.Add(catalog.Book{
+		ID:     1,
+		Title:  "The Go Programming Language",
+		Author: "Donovan & Kernighan",
+		Year:   2015,
+	})
+	s.books.Add(catalog.Book{
+		ID:     2,
+		Title:  "Let's Go",
+		Author: "Alex Edwards",
+		Year:   2022,
+	})
+	log.Println("listening on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", newMux(s)))
 }
