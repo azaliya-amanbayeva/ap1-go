@@ -31,7 +31,22 @@ func (s *server) health(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) listBooks(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, s.books.All())
+    books := s.books.All()
+    if q := r.URL.Query().Get("year"); q != "" {
+        year, err := strconv.Atoi(q)
+        if err != nil {
+            writeError(w, http.StatusBadRequest, "invalid year")
+            return
+        }
+        filtered := make([]catalog.Book, 0)
+        for _, b := range books {
+            if b.Year == year {
+                filtered = append(filtered, b)
+            }
+        }
+        books = filtered
+    }
+    writeJSON(w, http.StatusOK, books)
 }
 
 func (s *server) getBook(w http.ResponseWriter, r *http.Request) {
