@@ -56,3 +56,9 @@ func (c *Catalog) All() []Book {
 	copy(out, c.books)
 	return out
 }
+
+type Finder interface {
+	FindByID(id int) (Book, error)
+}
+
+var _ Finder = (*Catalog)(nil)
