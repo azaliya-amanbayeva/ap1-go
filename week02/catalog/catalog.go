@@ -20,3 +20,12 @@ var (
 	ErrDuplicateID = errors.New("duplicate book ID")
 	ErrNotFound    = errors.New("book not found")
 )
+
+type Catalog struct {
+	books [] Book
+	byID map[int]int
+}
+
+func New() *Catalog {
+	return &Catalog{byID: make(map[int]int)}
+}
