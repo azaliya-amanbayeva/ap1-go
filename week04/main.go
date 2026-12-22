@@ -85,13 +85,12 @@ func (s *server) summary(w http.ResponseWriter, r *http.Request) {
 
 func newMux(s *server) *http.ServeMux {
 	mux := http.NewServeMux()
-
+	mux.HandleFunc("GET /books/count", s.countBooks)
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /books", s.listBooks)
 	mux.HandleFunc("GET /books/summary", s.summary)
 	mux.HandleFunc("GET /books/{id}", s.getBook)
 	mux.HandleFunc("POST /books", s.createBook)
-
 	return mux
 }
 
@@ -114,4 +113,10 @@ func main() {
 	})
 	log.Println("listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", newMux(s)))
+}
+
+func (s *server) countBooks(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]int{
+		"count": s.books.Len(),
+	})
 }
