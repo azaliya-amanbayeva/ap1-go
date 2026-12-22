@@ -1,6 +1,10 @@
 package batch
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"sync"
+)
 
 type Book struct {
 	ID    int
@@ -26,4 +30,53 @@ func CountSequential(books []Book, after int) int {
 		}
 	}
 	return n
+}
+
+func CountChannels(ctx context.Context, books []Book, after, workers int) (int, error) {
+	jobs := make(chan Book)
+	results := make(chan int)
+
+	var wg sync.WaitGroup
+
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+
+		go func() {
+			defer wg.Done()
+
+			for b := range jobs {
+				if b.Year > after {
+					select {
+					case results <- 1:
+					case <-ctx.Done():
+						return
+					}
+				}
+			}
+		}()
+	}
+
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	go func() {
+		defer close(jobs)
+
+		for _, b := range books {
+			select {
+			case jobs <- b:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	total := 0
+
+	for r := range results {
+		total += r
+	}
+	return total, ctx.Err()
 }
