@@ -94,3 +94,6 @@ Date: Tue, 22 Dec 2026 22:57:22 GMT
 Content-Length: 19
 404 page not found
 ```
+## A2. Concurrency check
+Concurrent GET /books/summary requests should not cause a data race because they only read shared book data and use independent workers and channels.
+The concurrent requests were tested without the race detector because the required compiler was unavailable.
