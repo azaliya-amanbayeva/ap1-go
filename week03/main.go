@@ -70,4 +70,21 @@ func main() {
 		fmt.Println("mutex:     ", mu)
 		fmt.Println("all equal: ", seq == ch && ch == mu)
 	}
+
+	fmt.Println("\nA1: Two counts")
+	sampleBooks := []batch.Book{
+    	{Year: 1960},
+    	{Year: 1965},
+    	{Year: 1990},
+    	{Year: 2005},
+    	{Year: 2010},
+    	{Year: 2020},
+	}
+
+	counts, countErr := batch.CountChannelsTwo(
+    	context.Background(), sampleBooks, 4,
+	)
+	fmt.Println("After 2000:", counts.After2000)
+	fmt.Println("Before 1970:", counts.Before1970)
+	fmt.Println("Error:", countErr)
 }

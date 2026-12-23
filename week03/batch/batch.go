@@ -109,3 +109,58 @@ func CountMutex(books []Book, after, workers int) int {
 	wg.Wait()
 	return total
 }
+
+type Counts struct {
+	After2000  int
+	Before1970 int
+}
+
+func CountChannelsTwo(ctx context.Context, books []Book,
+	workers int) (Counts, error) {
+	jobs := make(chan Book)
+	results := make(chan Counts)
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for b := range jobs {
+				var result Counts
+				if b.Year > 2000 {
+					result.After2000 = 1
+				}
+				if b.Year < 1970 {
+					result.Before1970 = 1
+				}
+				select {
+				case results <- result:
+				case <-ctx.Done():
+					return
+				}
+			}
+		}()
+	}
+
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	go func() {
+		defer close(jobs)
+		for _, b := range books {
+			select {
+			case jobs <- b:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+	var total Counts
+
+	for r := range results {
+		total.After2000 += r.After2000
+		total.Before1970 += r.Before1970
+	}
+	return total, ctx.Err()
+}
