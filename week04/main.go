@@ -145,7 +145,7 @@ func main() {
 		Year:   2022,
 	})
 	log.Println("listening on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", newMux(s)))
+	log.Fatal(http.ListenAndServe(":8080", logRequests(newMux(s))))
 }
 
 func (s *server) countBooks(w http.ResponseWriter, r *http.Request) {
@@ -171,4 +171,16 @@ func (s *server) deleteBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func logRequests(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        next.ServeHTTP(w, r)
+        log.Printf("%s %s %v",
+            r.Method,
+            r.URL.Path,
+            time.Since(start),
+        )
+    })
 }
