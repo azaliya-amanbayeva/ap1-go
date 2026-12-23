@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 )
 
 type Book struct {
@@ -32,7 +33,7 @@ func CountSequential(books []Book, after int) int {
 	return n
 }
 
-func CountChannels(ctx context.Context, books []Book, after, workers int) (int, error) {
+func CountChannels(ctx context.Context, books []Book, after, workers int, delay ...time.Duration) (int, error) {
 	jobs := make(chan Book)
 	results := make(chan int)
 
@@ -51,6 +52,14 @@ func CountChannels(ctx context.Context, books []Book, after, workers int) (int, 
 					case <-ctx.Done():
 						return
 					}
+				}
+
+				if len(delay) > 0 {
+    				time.Sleep(delay[0])
+				}
+
+				if ctx.Err() != nil {
+    				return
 				}
 			}
 		}()

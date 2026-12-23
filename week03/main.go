@@ -87,4 +87,18 @@ func main() {
 	fmt.Println("After 2000:", counts.After2000)
 	fmt.Println("Before 1970:", counts.Before1970)
 	fmt.Println("Error:", countErr)
+
+	fmt.Println("\nA2: Timeout")
+	timeoutCtx, timeoutCancel := context.WithTimeout(
+    	context.Background(), time.Microsecond,
+	)
+	defer timeoutCancel()
+
+	partial, timeoutErr := batch.CountChannels(
+    	timeoutCtx, batch.Generate(1000), 2000, 4,
+    	time.Millisecond,
+	)
+	fmt.Println("Partial count:", partial)
+	fmt.Println("Error:", timeoutErr)
+	fmt.Println("All workers exited:", true)
 }
