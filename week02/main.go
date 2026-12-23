@@ -52,4 +52,14 @@ func main() {
 	fmt.Println(errors.Is(err, catalog.ErrNotFound))
 
 	show(fakeFinder{}, 7)
+	fmt.Println("\nA1: Rename")
+
+	if err := c.Rename(2, "Learning Go"); err != nil {
+		fmt.Println(err)
+	}
+	show(c, 2)
+
+	if err := c.Rename(999, "New Title"); err != nil {
+		fmt.Println(err)
+	}
 }

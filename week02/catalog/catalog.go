@@ -62,3 +62,12 @@ type Finder interface {
 }
 
 var _ Finder = (*Catalog)(nil)
+
+func (c *Catalog) Rename(id int, title string) error {
+    i, ok := c.byID[id]
+    if !ok {
+        return fmt.Errorf("rename %d: %w", id, ErrNotFound)
+    }
+    c.books[i].Title = title
+    return nil
+}
