@@ -62,4 +62,9 @@ func main() {
 	if err := c.Rename(999, "New Title"); err != nil {
 		fmt.Println(err)
 	}
+	fmt.Println("\nA2: Search")
+
+	for _, b := range c.Search("GO") {
+		fmt.Println(b)
+	}
 }
