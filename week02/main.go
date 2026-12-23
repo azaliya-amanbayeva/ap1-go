@@ -80,4 +80,9 @@ func main() {
 	fmt.Println("Books remaining:", testCatalog.Len())
 	show(testCatalog, 2)
 	show(testCatalog, 3)
+
+	fmt.Println("\nA4: SliceCatalog")
+	sc := catalog.NewSliceCatalog(c.All())
+	show(sc, 2)
+	show(sc, 999)
 }

@@ -96,3 +96,22 @@ func (c *Catalog) Remove(id int) error {
 	}
 	return nil
 }
+
+type SliceCatalog struct {
+	books []Book
+}
+
+func NewSliceCatalog(books []Book) *SliceCatalog {
+	return &SliceCatalog{books: books}
+}
+
+func (s *SliceCatalog) FindByID(id int) (Book, error) {
+	for _, b := range s.books {
+		if b.ID == id {
+			return b, nil
+		}
+	}
+	return Book{}, fmt.Errorf("find %d: %w", id, ErrNotFound)
+}
+
+var _ Finder = (*SliceCatalog)(nil)
