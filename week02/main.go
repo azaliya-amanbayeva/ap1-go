@@ -67,4 +67,17 @@ func main() {
 	for _, b := range c.Search("GO") {
 		fmt.Println(b)
 	}
+	fmt.Println("\nA3: Remove")
+
+	testCatalog := catalog.New()
+	testCatalog.Add(catalog.Book{ID: 1, Title: "Book One"})
+	testCatalog.Add(catalog.Book{ID: 2, Title: "Book Two"})
+	testCatalog.Add(catalog.Book{ID: 3, Title: "Book Three"})
+
+	if err := testCatalog.Remove(2); err != nil {
+    	fmt.Println(err)
+	}
+	fmt.Println("Books remaining:", testCatalog.Len())
+	show(testCatalog, 2)
+	show(testCatalog, 3)
 }
