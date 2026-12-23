@@ -173,3 +173,49 @@ func CountChannelsTwo(ctx context.Context, books []Book,
 	}
 	return total, ctx.Err()
 }
+
+func CountChannelsLocal(ctx context.Context, books []Book,
+    after, workers int) (int, error) {
+    jobs := make(chan Book)
+    results := make(chan int)
+    var wg sync.WaitGroup
+
+    for i := 0; i < workers; i++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            local := 0
+            for b := range jobs {
+                if ctx.Err() != nil {
+                    break
+                }
+                if b.Year > after {
+                    local++
+                }
+            }
+            results <- local
+        }()
+    }
+
+    go func() {
+        wg.Wait()
+        close(results)
+    }()
+
+    go func() {
+        defer close(jobs)
+        for _, b := range books {
+            select {
+            case jobs <- b:
+            case <-ctx.Done():
+                return
+            }
+        }
+    }()
+    total := 0
+
+    for r := range results {
+        total += r
+    }
+    return total, ctx.Err()
+}

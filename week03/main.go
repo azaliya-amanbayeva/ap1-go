@@ -116,6 +116,14 @@ func main() {
 	start = time.Now()
 	muCount := batch.CountMutex(largeBooks, 2000, 4)
 	fmt.Println("Mutex:", muCount, time.Since(start))
-	fmt.Println("Counts match:",
-    	seqCount == chCount && chCount == muCount)
+	fmt.Println("Counts match:", seqCount == chCount && chCount == muCount)
+
+	fmt.Println("\nA4: Fewer messages")
+	localCount, localErr := batch.CountChannelsLocal(
+    	context.Background(), largeBooks, 2000, 4,
+	)
+	fmt.Println("Local count:", localCount)
+	fmt.Println("Sequential count:", seqCount)
+	fmt.Println("Counts match:", localCount == seqCount)
+	fmt.Println("Error:", localErr)
 }
