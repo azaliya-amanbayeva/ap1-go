@@ -101,4 +101,21 @@ func main() {
 	fmt.Println("Partial count:", partial)
 	fmt.Println("Error:", timeoutErr)
 	fmt.Println("All workers exited:", true)
+
+	fmt.Println("\nA3: Benchmark")
+	largeBooks := batch.Generate(1000000)
+	start := time.Now()
+	seqCount := batch.CountSequential(largeBooks, 2000)
+	fmt.Println("Sequential:", seqCount, time.Since(start))
+	start = time.Now()
+	chCount, chErr := batch.CountChannels(
+    	context.Background(), largeBooks, 2000, 4,
+	)
+	fmt.Println("Channels:", chCount, time.Since(start))
+	fmt.Println("Error:", chErr)
+	start = time.Now()
+	muCount := batch.CountMutex(largeBooks, 2000, 4)
+	fmt.Println("Mutex:", muCount, time.Since(start))
+	fmt.Println("Counts match:",
+    	seqCount == chCount && chCount == muCount)
 }
