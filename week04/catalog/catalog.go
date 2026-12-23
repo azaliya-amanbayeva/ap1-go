@@ -87,3 +87,15 @@ func (c *Catalog) Remove(id int) error {
     }
     return nil
 }
+
+func (c *Catalog) Update(id int, title string, year int) (Book, error) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    i, ok := c.byID[id]
+    if !ok {
+        return Book{}, ErrNotFound
+    }
+    c.books[i].Title = title
+    c.books[i].Year = year
+    return c.books[i], nil
+}

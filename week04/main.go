@@ -124,6 +124,7 @@ func newMux(s *server) *http.ServeMux {
 	mux.HandleFunc("POST /books", s.createBook)
 	mux.HandleFunc("GET /not-found", notFound)
 	mux.HandleFunc("DELETE /books/{id}", s.deleteBook)
+	mux.HandleFunc("PUT /books/{id}", s.updateBook)
 	return mux
 }
 
@@ -183,4 +184,30 @@ func logRequests(next http.Handler) http.Handler {
             time.Since(start),
         )
     })
+}
+
+func (s *server) updateBook(w http.ResponseWriter, r *http.Request) {
+    id, err := strconv.Atoi(r.PathValue("id"))
+    if err != nil || id <= 0 {
+        writeError(w, http.StatusBadRequest, "invalid ID")
+        return
+    }
+    var input struct {
+        Title string `json:"title"`
+        Year  int    `json:"year"`
+    }
+    if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+        writeError(w, http.StatusBadRequest, "invalid JSON")
+        return
+    }
+    if input.Title == "" || input.Year < 1450 || input.Year > 2100 {
+        writeError(w, http.StatusBadRequest, "invalid title or year")
+        return
+    }
+    b, err := s.books.Update(id, input.Title, input.Year)
+    if errors.Is(err, catalog.ErrNotFound) {
+        writeError(w, http.StatusNotFound, "book not found")
+        return
+    }
+    writeJSON(w, http.StatusOK, b)
 }
